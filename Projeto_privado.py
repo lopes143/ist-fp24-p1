@@ -12,7 +12,7 @@ def eh_tabuleiro(tabul):
                 if len(tabulLine)==len(tabul[0]):
                     # Cada subtuplo tem o msm nº de elemts do 1º subtuplo
                     for lineElem in tabulLine:
-                        if isinstance(lineElem, int) and lineElem<=1 and lineElem>=-1:
+                        if type(lineElem)==int and lineElem<=1 and lineElem>=-1:
                             # Cada posição do tabuleiro é válida
                             output=True
                         else:
@@ -29,7 +29,7 @@ def eh_posicao(posic):
     """
     FAZER DOCSTRINGS
     """
-    if isinstance(posic, int) and posic>0:
+    if type(posic)==int and posic>0:
         return True
     else:
         return False
@@ -123,5 +123,59 @@ def obtem_diagonais(tabul, posic):
     diag2=sorted(diag2)
     diag2.reverse()
     sortDiag = ((tuple(diag1)),(tuple(diag2)))
-    
+
     return sortDiag
+
+def tabuleiro_para_str(tabul):
+    """
+    FAZER DOCSTRINGS
+    """
+    line = []
+    output=[]
+    for i in tabul:
+        #Para cada linha
+        for i2 in i:
+            #Para cada elemento
+            if i2==0:
+                iconToAdd="+"
+            elif i2==1:
+                iconToAdd="X"
+            elif i2==-1:
+                iconToAdd="O"
+            line.append(iconToAdd)    
+            line.append("---")
+        line.pop()
+        #Remove o último "---" e o último
+        output.append(line.copy())
+        output.append(["\n"])
+        line.clear()
+        for i2 in i:
+            line.append("|")
+            line.append("   ")
+        line.pop()
+        output.append(line.copy())
+        output.append(["\n"])
+        line.clear()
+    output.pop()
+    output.pop()
+    output.pop()
+    #Remove o último "\n" e o último "|   |   | ..."
+    strOutput=""
+    for a in output:
+        for b in a:
+            #Todos os elementos do output estão em sublistas
+            #Este loop concatena-os para string
+            strOutput += b
+    return strOutput
+
+def eh_posicao_valida(tabul, posic):
+    if eh_tabuleiro(tabul) is True and eh_posicao(posic) is True:
+        if eh_posicao(posic) is True:
+            if posic<=(obtem_dimensao(tabul)[0]*obtem_dimensao(tabul)[1]):
+                return True
+            else:
+                return False
+        else:
+            return False
+    else:
+        raise ValueError('argumentos invalidos')
