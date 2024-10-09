@@ -59,22 +59,69 @@ def obtem_coluna(tabul, posic):
     """
     FAZER DOCSTRINGS
     """
-    #for a in tabul:
-    #    i=0
-    #    for b in a:
-    #        i+=1
-    #        if i==(posic%obtem_dimensao(tabul)[0]):
-                #Divide a posição pelo nº de linhas
-                #Assim temos a posição na linha, que é o número da coluna
-    #            for i in
     col = ()
     nColuna = posic%obtem_dimensao(tabul)[1]
     #Divide a posição pelo nº de linhas
-    #Assim temos a posição na linha, que é o número da coluna
+    #Assim temos a ordem de posição na linha, que é o número da coluna
     for i in range(nColuna, (obtem_dimensao(tabul)[0]*obtem_dimensao(tabul)[1])+1, obtem_dimensao(tabul)[1]):
         #Posição na coluna = posição do 1º elem na coluna + (dimensão da coluna * nº da linha)
-        col += (i, )
+        if i!=0:
+            #Se a entrada da linha for a última, um zero vai ser adicionado, mas não pode
+            col += (i, )
     return col
 
 def obtem_linha(tabul, posic):
+    """
+    FAZER DOCSTRINGS
+    """
+    lin = ()
+    nLinha = ((posic-1)//obtem_dimensao(tabul)[1])+1
+    # O nº da linha começa no 1
+    firstLineValue = (nLinha-1)*(obtem_dimensao(tabul)[1])+1
+    # Aqui o valor da linha tem de começar no 0
+    # Expressão: 4(l-1)+1
+    for i in range(firstLineValue, firstLineValue+obtem_dimensao(tabul)[1]):
+        lin+= (i, )
+    return lin
+
+def obtem_diagonais(tabul, posic):
+    """
+    FAZER DOCSTRINGS
+    """
+    diag1 = []
+    diag2 = []
+    for i in range(posic, (obtem_dimensao(tabul)[0]*obtem_dimensao(tabul)[1])+1, obtem_dimensao(tabul)[1]+1):
+        #Diagonal principal à frente de pos
+        diag1.append(i)
+        if i==obtem_linha(tabul, i)[-1] or i==obtem_coluna(tabul, i)[-1]:
+            #Se chegar ao extremo da coluna ou da linha
+            break
+
+    for i in range(posic, 0, -(obtem_dimensao(tabul)[1]+1)):
+        #Diagonal principal atrás de pos
+        diag1.append(i)
+        if i==obtem_linha(tabul, i)[0] or i==obtem_coluna(tabul, i)[0]:
+            break
+
+    for i in range(posic, (obtem_dimensao(tabul)[0]*obtem_dimensao(tabul)[1])+1, obtem_dimensao(tabul)[1]-1):
+        #Antidiagonal à frente de pos
+        diag2.append(i)
+        if i==obtem_linha(tabul, i)[0] or i==obtem_coluna(tabul, i)[-1]:
+            break
+
+    for i in range(posic, 0, -(obtem_dimensao(tabul)[1]-1)):
+        #Antidiagonal atrás de pos
+        diag2.append(i)
+        if i==obtem_linha(tabul, i)[-1] or i==obtem_coluna(tabul, i)[0]:
+            break
+
+    diag1.remove(posic)
+    diag2.remove(posic)
+    #Remover a posição original que está duplicada
+
+    diag1=sorted(diag1)
+    diag2=sorted(diag2)
+    diag2.reverse()
+    sortDiag = ((tuple(diag1)),(tuple(diag2)))
     
+    return sortDiag
