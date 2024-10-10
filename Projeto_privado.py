@@ -371,9 +371,7 @@ def ordena_posicoes_tabuleiro(tab, tup):
     """
     FAZER DOCSTRINGS
     """
-    #  1   0   0   1
-    # -1   1   0   1
-    # -1   0   0  -1
+
     if not (eh_tabuleiro(tab) and isinstance(tup, tuple)):
         raise ValueError("ordena_posicoes_tabuleiro: argumentos invalidos")
     for a in tup:
@@ -423,4 +421,73 @@ def marca_posicao(tab, pos, jog):
     return newTab
 
 def verifica_k_linhas(tab, pos, jog, k):
-    #FAZER
+    """
+    FAZER DOCSTRINGS
+    """
+    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])):
+        raise ValueError("verifica_k_linhas: argumentos invalidos")
+    elif obtem_valor(tab, pos)!=jog:
+        #A posição referida não pertence ao jogador referido
+        return False
+
+    # obtem_valor(tab, obtem_coluna(tab, pos)[0])
+    colSeq=[] #Lista para guardar a sequência detetada temporariamente
+    for i in obtem_coluna(tab, pos):
+        if len(colSeq)==0:
+            #A lista começa vazia, por isso temos de adicionar o primeiro elemento da coluna e começar a avaliação para o segundo
+            colSeq.append(i)
+        elif obtem_valor(tab, i)==obtem_valor(tab,colSeq[-1]):
+            #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
+            colSeq.append(i)
+            if len(colSeq)==k and (pos in colSeq):
+                #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
+                return True
+        else:
+            #O valor não é igual, ou seja, já não existe sequência
+            colSeq.clear()
+            colSeq.append(i) #Volta a adicionar o último valor para a próxima verificação funcionar
+    
+    #obtem_valor(tab, obtem_linha(tab, pos)[0])
+    linSeq=[]
+    for i2 in obtem_linha(tab, pos):
+        if len(linSeq)==0:
+            linSeq.append(i2)
+        elif obtem_valor(tab, i2)==obtem_valor(tab,linSeq[-1]):
+            linSeq.append(i2)
+            if len(linSeq)==k and (pos in linSeq):
+                return True
+        else:
+            linSeq.clear()
+            linSeq.append(i2)
+
+    #obtem_valor(tab, obtem_diagonais(tab, pos)[0][0])
+    diag1Seq=[]
+    for i3 in obtem_diagonais(tab, pos)[0]:
+        if len(diag1Seq)==0:
+            diag1Seq.append(i3)
+        elif obtem_valor(tab, i3)==obtem_valor(tab,diag1Seq[-1]):
+            diag1Seq.append(i3)
+            if len(diag1Seq)==k and (pos in diag1Seq):
+                return True
+        else:
+            diag1Seq.clear()
+            diag1Seq.append(i3)
+    
+    #obtem_valor(tab, obtem_diagonais(tab, pos)[1][0])
+    diag2Seq=[]
+    for i4 in obtem_diagonais(tab, pos)[1]:
+        if len(diag2Seq)==0:
+            diag2Seq.append(i4)
+        elif obtem_valor(tab, i4)==obtem_valor(tab,diag2Seq[-1]):
+            diag2Seq.append(i4)
+            if len(diag2Seq)==k and (pos in diag2Seq):
+                return True
+        else:
+            diag2Seq.clear()
+            diag2Seq.append(i4)
+    
+    return False
+
+    #  1   0   0   1
+    # -1   1   0   1
+    # -1   0   0  -1
