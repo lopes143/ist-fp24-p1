@@ -400,9 +400,27 @@ def ordena_posicoes_tabuleiro(tab, tup):
     return output
 
 def marca_posicao(tab, pos, jog):
+    """
+    FAZER DOCSTRINGS
+    """
     if not (eh_tabuleiro(tab) and eh_posicao_livre(tab, pos) and isinstance(jog, int) and (jog==1 or jog==-1)):
         #Verificar se é tabuleiro, se é posição livre, se o nº jogador é inteiro e se é 1 ou -1
-        raise ValueError("marca_posicao: argumentos errados")
-    position
+        raise ValueError("marca_posicao: argumentos invalidos")
+    
+    newTab=() #Novo tabuleiro com a alteração
+    line=()
+    position=0
     for i in tab:
+        line=()
         for i2 in i:
+            position+=1
+            if position==pos:
+                line+=(jog,)
+            else:
+                line+=(i2, )
+        newTab+=(line, )
+
+    return newTab
+
+def verifica_k_linhas(tab, pos, jog, k):
+    #FAZER
