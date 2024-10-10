@@ -346,11 +346,12 @@ def obtem_posicoes_adjacentes(tab, pos):
     return tuple(sorted(posicoes))
 
 def obtem_coordenadas(tab, pos):
+    """
+    FAZER DOCSTRINGS
+    """
     #Foi criado um sistema de coordenadas para descobrir as coordenadas de uma posição no tabuleiro
     xCount=0
     yCount=0
-    xCoord=0
-    yCoord=0
     for x in obtem_coluna(tab, pos):
         xCount+=1
         #O xCount é a posição do número lido da linha onde está a pos. orginal
@@ -386,17 +387,22 @@ def ordena_posicoes_tabuleiro(tab, tup):
 
     for i in range(max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])+1):
         #i corresponde à distância que vai a ser verificada
-        #i vai ter todos os valores desde 0 até à dimensão que é máxima do tabuleiro, ou seja, o maior valor da distância de Chebyshev
+        #i vai ter todos os valores desde 0 até ao lado maior do tabuleiro, ou seja, o maior valor da distância de Chebyshev
         #fazer isto vai já deixar as posições ordenadas por distância, depois por posição
         for i2 in tup:
             #range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])):
             # i2 vai ser todas as posições do tuplo
-            iCoord=obtem_coordenadas(tab, i) #Coordenadas da posição atual
+            iCoord=obtem_coordenadas(tab, i2) #Coordenadas da posição atual
             if max(abs(coordCentral[0]-iCoord[0]), abs(coordCentral[1]-iCoord[1]))==i:
                 # a distâcia da posição lida ao centro (distância de Chebyshev) correspode à posição i
                 output+=(i2, )
     
     return output
-    
-tab = ((1,0,0,1),(-1,1,0,1), (-1,0,0,-1))
-print(ordena_posicoes_tabuleiro(tab, tuple(range(1,13))))
+
+def marca_posicao(tab, pos, jog):
+    if not (eh_tabuleiro(tab) and eh_posicao_livre(tab, pos) and isinstance(jog, int) and (jog==1 or jog==-1)):
+        #Verificar se é tabuleiro, se é posição livre, se o nº jogador é inteiro e se é 1 ou -1
+        raise ValueError("marca_posicao: argumentos errados")
+    position
+    for i in tab:
+        for i2 in i:
