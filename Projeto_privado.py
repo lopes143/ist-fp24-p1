@@ -254,7 +254,7 @@ def eh_posicao_livre(tab, pos):
     Ouptut:
         boolean: TRUE se for válida e FALSE se não o for
     """
-    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
+    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos)):
         raise ValueError('eh_posicao_livre: argumentos invalidos')
     # posToCheck é um contador para descobrir a posição
     posToCheck=0
@@ -288,7 +288,7 @@ def obtem_posicoes_jogador(tab, jog):
     """
     FAZER DOCSTRINGS
     """
-    if not(eh_tabuleiro(tab) is True and (jog==1 or jog==-1)):
+    if not(eh_tabuleiro(tab) and (jog==1 or jog==-1)):
         #O tabuleiro tem de ser válido e o jogador só pode ser 1 ou -1
         raise ValueError("obtem_posicoes_jogador: argumentos invalidos")
     position=0
