@@ -2,7 +2,7 @@
 
 def eh_tabuleiro(tab):
     """
-    Recebe um tabuleiro e retorna TRUE se o tabuleiro for válido ou FALSE se não for
+    Recebe um tabuleiro e retorna TRUE se o tabuleiro for válido ou FALSE se não o for.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser verificado
@@ -32,7 +32,7 @@ def eh_tabuleiro(tab):
 
 def eh_posicao(pos):
     """
-    Recebe uma posição e retorna TRUE se for válida ou FALSE se não for
+    Recebe uma posição e retorna TRUE se for válida ou FALSE se não for.
 
     Parâmetros:
         pos (int): Posição a ser verificada
@@ -46,7 +46,7 @@ def eh_posicao(pos):
 
 def obtem_dimensao(tab):
     """
-    Recebe um tabuleiro e retorna um tuplo com o nº de linhas e de colunas
+    Recebe um tabuleiro e retorna um tuplo com o nº de linhas e de colunas.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
@@ -62,7 +62,7 @@ def obtem_dimensao(tab):
 
 def obtem_valor(tab, pos):
     """
-    Recebe um tabuleiro e uma posição e retorna o valor contido nessa posição
+    Recebe um tabuleiro e uma posição e retorna o valor contido nessa posição.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
@@ -81,11 +81,12 @@ def obtem_valor(tab, pos):
     
 def obtem_coluna(tab, pos):
     """
-    Recebe um tabuleiro e uma posição e retorna um tuplo com todas as posiçẽs da coluna em que a posição de entrada está contida
+    Recebe um tabuleiro e uma posição e retorna um tuplo com todas as posiçẽs da coluna em que a posição de entrada está contida.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
         pos (int): Posição a ser verificada
+
     Ouptut:
         col (tuple): tuplo com todas as posições da coluna (ordenada)
     """
@@ -102,11 +103,12 @@ def obtem_coluna(tab, pos):
 
 def obtem_linha(tab, pos):
     """
-    Recebe um tabuleiro e uma posição e retorna um tuplo com todas as posiçẽs da linha em que a posição de entrada está contida
+    Recebe um tabuleiro e uma posição e retorna um tuplo com todas as posiçẽs da linha em que a posição de entrada está contida.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
         pos (int): Posição a ser verificada
+
     Ouptut:
         lin (tuple): tuplo com todas as posições da linha (ordenada)
     """
@@ -122,11 +124,12 @@ def obtem_linha(tab, pos):
 
 def obtem_diagonais(tab, pos):
     """
-    Recebe um tabuleiro e uma posição e retorna um tuplo com 2 subtpulos, sendo o 1º todas as posiçẽs da diagonal e o 2º da antidiagonal em que a posição de entrada está contida
+    Recebe um tabuleiro e uma posição e retorna um tuplo com 2 subtpulos, sendo o 1º todas as posiçẽs da diagonal e o 2º da antidiagonal em que a posição de entrada está contida.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
         pos (int): Posição a ser verificada
+
     Ouptut:
         sortDiag (tuple) = ( tuple(diag1), tuple(diag2) )
             diag1 (list): Posições da diagonal ordenados do menor para o maior
@@ -172,13 +175,13 @@ def obtem_diagonais(tab, pos):
 
 def tabuleiro_para_str(tab):
     """
-    Recebe um tabuleiro e retorna uma cadeia de caracteres correspondente à representação visual (representação gráfica para humanos) do tabuleiro
+    Recebe um tabuleiro e retorna uma cadeia de caracteres correspondente à representação visual (representação gráfica para humanos) do tabuleiro.
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
+
     Ouptut:
         strOutput (str): Cadeia de caracteres com a representação visual, que inlui caracteres de escape (ex: "\\n")
-
     """
     line = []
     output=[]
@@ -195,7 +198,7 @@ def tabuleiro_para_str(tab):
             line.append(iconToAdd)    
             line.append("---")
         line.pop()
-        #Remove o último "---" e o último
+        #Remove o último "---"
         output.append(line.copy())
         output.append(["\n"])
         line.clear()
@@ -209,7 +212,7 @@ def tabuleiro_para_str(tab):
     output.pop()
     output.pop()
     output.pop()
-    #Remove o último "\n" e o último "|   |   | ..."
+    #Remove o último "\n", o último "|   |   | ..." e o útimo "\n" da linha anterior
     strOutput=""
     for a in output:
         for b in a:
@@ -220,11 +223,9 @@ def tabuleiro_para_str(tab):
 
 def eh_posicao_valida(tab, pos):
     """
-    Recebe um tabuleiro e uma posição e retorna TRUE se a posição for válida para o tabuleiro recebido ou FALSE se não o for
+    Recebe um tabuleiro e uma posição e retorna TRUE se a posição for válida para o tabuleiro recebido ou FALSE se não o for.
     
-    Verifica se os argumentos são válidos com as funções eh_tabuleiro e eh_posicao
-    
-    Dá uma exceção ValueError se os argum. de entrada não forem válidos
+    Verifica se os argumentos são válidos com as funções eh_tabuleiro e eh_posicao e gera uma exceção ValueError se os argumentos de entrada não o forem.
     
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
@@ -233,7 +234,7 @@ def eh_posicao_valida(tab, pos):
     Ouptut:
         boolean: TRUE se for válida e FALSE se não o for
     """
-    if eh_tabuleiro(tab) is False or eh_posicao(pos) is False:
+    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
         raise ValueError('eh_posicao_valida: argumentos invalidos')
     elif pos<=(obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1]):
         return True
@@ -242,9 +243,18 @@ def eh_posicao_valida(tab, pos):
     
 def eh_posicao_livre(tab, pos):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro e uma posição e retorna TRUE se a posição estiver livre (isto é, se o valor da posição for 0) para o tabuleiro recebido ou FALSE se não o for.
+    
+    Verifica se os argumentos são válidos com as funções eh_tabuleiro e eh_posicao e gera uma exceção ValueError se os argumentos de entrada não o forem.
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        pos (int): Posição a ser verificada
+
+    Ouptut:
+        boolean: TRUE se for válida e FALSE se não o for
     """
-    if not (eh_tabuleiro(tab)==True and eh_posicao(pos)==True):
+    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
         raise ValueError('eh_posicao_livre: argumentos invalidos')
     # posToCheck é um contador para descobrir a posição
     posToCheck=0
@@ -278,7 +288,8 @@ def obtem_posicoes_jogador(tab, jog):
     """
     FAZER DOCSTRINGS
     """
-    if not(eh_tabuleiro(tab) is True and jog<=1 and jog>=-1):
+    if not(eh_tabuleiro(tab) is True and (jog==1 or jog==-1)):
+        #O tabuleiro tem de ser válido e o jogador só pode ser 1 ou -1
         raise ValueError("obtem_posicoes_jogador: argumentos invalidos")
     position=0
     tupPlayer=()  # Tuplo com as posições do jogador a avaliar
@@ -332,14 +343,60 @@ def obtem_posicoes_adjacentes(tab, pos):
     if pos!=obtem_coluna(tab, pos)[-1] and pos!=obtem_linha(tab, pos)[-1]:  #Adjacente ao canto inferior direito
         posicoes+=(pos+obtem_dimensao(tab)[1]+1, )
 
-    #  1   0   0   1
-    # -1   1   0   1
-    # -1   0   0  -1
-    
     return tuple(sorted(posicoes))
 
-def ordena_posicoes_tabuleiro(tab, pos):
+def obtem_coordenadas(tab, pos):
+    #Foi criado um sistema de coordenadas para descobrir as coordenadas de uma posição no tabuleiro
+    xCount=0
+    yCount=0
+    xCoord=0
+    yCoord=0
+    for x in obtem_coluna(tab, pos):
+        xCount+=1
+        #O xCount é a posição do número lido da linha onde está a pos. orginal
+        if x==pos:
+            xCoord=xCount
+    for y in obtem_linha(tab, pos):
+        yCount+=1
+        if y==pos:
+            yCoord=yCount
+    if xCoord<=obtem_dimensao(tab)[0] and yCoord<=obtem_dimensao(tab)[1]:
+        return (xCoord, yCoord)
+    else:
+        raise ValueError("obtem_coordenadas: algo está mal na função")
+        
+
+def ordena_posicoes_tabuleiro(tab, tup):
     """
     FAZER DOCSTRINGS
     """
-    #INCOMPLETO
+    #  1   0   0   1
+    # -1   1   0   1
+    # -1   0   0  -1
+    if not (eh_tabuleiro(tab) and isinstance(tup, tuple)):
+        raise ValueError("ordena_posicoes_tabuleiro: argumentos invalidos")
+    for a in tup:
+        #Verificar se todos os elementos do tuplo são posições válidas
+        if not eh_posicao_valida(tab, a):
+            raise ValueError("ordena_posicoes_tabuleiro: argumentos invalidos")
+    
+    posCentral = (obtem_dimensao(tab)[0]//2)*obtem_dimensao(tab)[1]+(obtem_dimensao(tab)[1]//2)+1
+    coordCentral = obtem_coordenadas(tab, posCentral) #Coordenadas da pos. central
+    output=()
+
+    for i in range(max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])+1):
+        #i corresponde à distância que vai a ser verificada
+        #i vai ter todos os valores desde 0 até à dimensão que é máxima do tabuleiro, ou seja, o maior valor da distância de Chebyshev
+        #fazer isto vai já deixar as posições ordenadas por distância, depois por posição
+        for i2 in tup:
+            #range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])):
+            # i2 vai ser todas as posições do tuplo
+            iCoord=obtem_coordenadas(tab, i) #Coordenadas da posição atual
+            if max(abs(coordCentral[0]-iCoord[0]), abs(coordCentral[1]-iCoord[1]))==i:
+                # a distâcia da posição lida ao centro (distância de Chebyshev) correspode à posição i
+                output+=(i2, )
+    
+    return output
+    
+tab = ((1,0,0,1),(-1,1,0,1), (-1,0,0,-1))
+print(ordena_posicoes_tabuleiro(tab, tuple(range(1,13))))
