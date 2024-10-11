@@ -284,7 +284,7 @@ def obtem_posicoes_livres(tab):
         tab (tuple): Tabuleiro a ser analisado
 
     Ouptut:
-        tuple: tuplo com todas as posições livres do tabuleiro ordenadas
+        tupFreePlaces (tuple): tuplo com todas as posições livres do tabuleiro ordenadas
     """
     if not eh_tabuleiro(tab):
         raise ValueError('obtem_posicoes_livres: argumento invalido')
@@ -300,7 +300,16 @@ def obtem_posicoes_livres(tab):
 
 def obtem_posicoes_jogador(tab, jog):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro e um inteiro indentificando um jogador retorna um tuplo com todas as posições ocupadas por esse jogador.
+    
+    Verifica se os argumentos são válidos com a função eh_tabuleiro, para além de verificar se o nº do jogador é valido, e gera uma exceção ValueError se algum argumento não o for.
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        jog (int): Número do jogador (1 ou -1)
+
+    Ouptut:
+        tupPlayer (tuple): tuplo com as posições do jogador ordenadas
     """
     if not(eh_tabuleiro(tab) and (jog==1 or jog==-1)):
         #O tabuleiro tem de ser válido e o jogador só pode ser 1 ou -1
@@ -317,7 +326,16 @@ def obtem_posicoes_jogador(tab, jog):
 
 def obtem_posicoes_adjacentes(tab, pos):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro e uma posição e retorna um tuplo com todas as posições adjacentes a essa posição.
+    
+    Verifica se os argumentos de entrada são válidos com as funções eh_tabuleiro e eh_posicao_valida e gera uma exceção ValueError se os argumentos não o forem.
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        pos (int): Posição a ser analisada
+
+    Ouptut:
+        posicoesTup (tuple): tuplo com as posições adjacentes
     """
     if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos)):
         raise ValueError("obtem_posicoes_adjacentes: argumentos invalidos")
@@ -363,11 +381,20 @@ def obtem_posicoes_adjacentes(tab, pos):
     for i in posicoes:
         posicoesTup+=(i,)
 
-    return tuple(sorted(posicoes))
+    return posicoesTup
 
 def obtem_coordenadas(tab, pos):
     """
-    FAZER DOCSTRINGS
+    [Função não obrigatória] Recebe um tabuleiro e uma posição e retorna um tuplo com as coordenadas dessa posição.
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        pos (int): Posição a ser analisada
+
+    Ouptut:
+        (xCoord, yCoord) (tuple):
+            xCoord (int): número da linha
+            yCoord (int): número da coluna
     """
     #Foi criado um sistema de coordenadas para descobrir as coordenadas de uma posição no tabuleiro
     xCount=0
@@ -389,7 +416,15 @@ def obtem_coordenadas(tab, pos):
 
 def ordena_posicoes_tabuleiro(tab, tup):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro e uma posição e retorna um tuplo com as posições em ordem ascendente de posição à posição central do tabuleiro.
+    As posições com igual distância estão ordenadas por nº de posição
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        tup (tuple): Tuplo com as posições a serem ordenadas
+
+    Ouptut:
+        output (tuple): Tuplo com as posições ordenadas
     """
 
     if not (eh_tabuleiro(tab) and isinstance(tup, tuple)):
@@ -408,7 +443,6 @@ def ordena_posicoes_tabuleiro(tab, tup):
         #i vai ter todos os valores desde 0 até ao lado maior do tabuleiro, ou seja, o maior valor da distância de Chebyshev
         #fazer isto vai já deixar as posições ordenadas por distância, depois por posição
         for i2 in tup:
-            #range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])):
             # i2 vai ser todas as posições do tuplo
             iCoord=obtem_coordenadas(tab, i2) #Coordenadas da posição atual
             if max(abs(coordCentral[0]-iCoord[0]), abs(coordCentral[1]-iCoord[1]))==i:
@@ -419,7 +453,15 @@ def ordena_posicoes_tabuleiro(tab, tup):
 
 def marca_posicao(tab, pos, jog):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro, uma posição livre e um número de jogador e retorna o novo tabuleiro com uma peça desse jogador na posição escolhida.
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser atualizado
+        pos (int): Posição a ser atualizada
+        jog (int): Número de jogador
+
+    Ouptut:
+        newTab (tuple): Novo tabuleiro (com a estrutura do inicial) com a posição desejada alterada
     """
     if not (eh_tabuleiro(tab) and eh_posicao_livre(tab, pos) and isinstance(jog, int) and (jog==1 or jog==-1)):
         #Verificar se é tabuleiro, se é posição livre, se o nº jogador é inteiro e se é 1 ou -1
@@ -442,7 +484,19 @@ def marca_posicao(tab, pos, jog):
 
 def verifica_k_linhas(tab, pos, jog, k):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro, uma posição livre, um número de jogador e um valor de k e retorna TRUE se houver alguma linha/coluna/diagonal no tabuleiro pertencente ao jogador e com o tamanho de k ou mais.
+    
+    Verifica a validade dos argumentos com as funções eh_tabuleiro, eh_posicao_valida e se o jogador e o k são válidos e gera uma exceção ValueError se os argumentos não o forem.
+
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        pos (int): Posição que deve pertencer à linha/coluna/diagonal
+        jog (int): Número de jogador
+        k (int): comprimento mínimo da linha/coluna/diagonal
+
+
+    Ouptut:
+        boolean: TRUE se houver alguma sequência, FALSE se não houver
     """
     if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
@@ -502,9 +556,21 @@ def verifica_k_linhas(tab, pos, jog, k):
             diag2Seq.clear()
             diag2Seq.append(i4)
     
-    return False
+    return False  #Não encontrou nenhuma coluna/linha/diagonal
 
 def eh_fim_jogo(tab, k):
+    """
+    Recebe um tabuleiro e um valor de k e verifica se o jogo terminou (alguém fez uma sequência, senão o tabuleiro está todo preenchido e acabou num empate) ou não.
+    
+    Verifica a validade dos argumentos com a função eh_tabuleiro e se o k é válido e gera uma exceção ValueError se não o forem.
+
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        k (int): comprimento mínimo da linha/coluna/diagonal
+
+    Ouptut:
+        boolean: TRUE se o jogo já acabou, FALSE se não acabou
+    """
     if not (eh_tabuleiro(tab) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])):
         raise ValueError("eh_fim_jogo: argumentos invalidos")
     for i in range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1):
@@ -520,6 +586,10 @@ def eh_fim_jogo(tab, k):
                     return False
     #Se ninguém ganhou mas não há espaços vazios, então o jogo acabou num empate
     return True
+
+
+
+
     #  1   0   0   1
     # -1   1   0   1
     # -1   0   0  -1 
