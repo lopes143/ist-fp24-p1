@@ -1,5 +1,9 @@
 # This is the Python script for your project
 
+    #  1   0   0   1
+    # -1   1   0   1
+    # -1   0   0  -1 
+
 def eh_tabuleiro(tab):
     """
     Recebe um tabuleiro e retorna TRUE se o tabuleiro for válido ou FALSE se não o for.
@@ -602,8 +606,31 @@ def escolhe_posicao_manual(tab):
         if eh_posicao_valida(tab, x):  #Verificar se a posição é válida
             if eh_posicao_livre(tab, x):  #Verificar se a posição está livre
                 breakTrigger=True
-
     return x
-    #  1   0   0   1
-    # -1   1   0   1
-    # -1   0   0  -1 
+
+def escolhe_posicao_auto(tab, jog, k, lvl):
+    """
+    FAZER DOCSTRINGS
+    """
+    if not (eh_tabuleiro(tab) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1]) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")) or eh_fim_jogo(tab, k):
+        raise ValueError("escolhe_posicao_auto: argumentos invalidos")
+    
+    if lvl=="facil":  #Estratégia fácil
+        for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
+            #i corresponde ao valor do tuplo que contém as posições ordenadas de distância ao centro
+            #o mais perto do centro é a prioridade
+            for i2 in obtem_posicoes_jogador(tab, jog):
+                #i2 corresponde ao valor do tuplo que contém todas as posições do jogador selecionado
+                if (i in obtem_posicoes_adjacentes(tab, i2)) and eh_posicao_livre(tab, i):
+                    #a posição mais perto do centro tem de ser adjacente a uma das peças do jogador selecionado
+                    #e tem de estar livre
+                    return i
+                
+        #se o programa está aqui é porque não arranjou nenhuma posição adjacente para jogar
+        #ou seja, tem de jogar na posição livre mais perto do centro
+        for j in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
+            if eh_posicao_livre(tab, j):
+                return j
+    
+    elif lvl=="normal" or lvl=="dificil":  #Estratégia normal NÃO ACABADO
+        return lvl
