@@ -162,14 +162,20 @@ def obtem_diagonais(tab, pos):
         if i==obtem_linha(tab, i)[-1] or i==obtem_coluna(tab, i)[0]:
             break
 
-    diag1.remove(pos)
+    diag1.remove(pos)  #Remover a posição original que está duplicada
     diag2.remove(pos)
-    #Remover a posição original que está duplicada
+    diag1.sort()
+    diag2.sort()
+    diag2.reverse()  #A antidiagonal deve estar ordenada do maior para o menor
+    diag1Tup=()
+    diag2Tup=()
+    for i in diag1:
+        diag1Tup+=(i,)
+    for i2 in diag2:
+        diag2Tup+=(i2,)
 
-    diag1=sorted(diag1)
-    diag2=sorted(diag2)
     diag2.reverse()
-    sortDiag = ((tuple(diag1)),(tuple(diag2)))
+    sortDiag = ((diag1Tup),(diag2Tup))
 
     return sortDiag
 
@@ -270,9 +276,17 @@ def eh_posicao_livre(tab, pos):
 
 def obtem_posicoes_livres(tab):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro e retorna um tuplo com todas as posições livres do tabuleiro, ou seja, com o valor 0.
+    
+    Verifica a validade do tabuleiro com a função eh_tabuleiro e gera uma exceção ValueError se não for válido.
+    
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+
+    Ouptut:
+        tuple: tuplo com todas as posições livres do tabuleiro ordenadas
     """
-    if eh_tabuleiro(tab) is False:
+    if not eh_tabuleiro(tab):
         raise ValueError('obtem_posicoes_livres: argumento invalido')
     position=0  #Position é um contador
     tupFreePlaces=()  #Tuplo que contém os valores das posições vazias
@@ -307,41 +321,47 @@ def obtem_posicoes_adjacentes(tab, pos):
     """
     if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos)):
         raise ValueError("obtem_posicoes_adjacentes: argumentos invalidos")
-    posicoes = ()
+    posicoes = []
     if pos!=obtem_coluna(tab, pos)[0]:  #Adjacente acima
         #Não está junto à borda superior
-        posicoes+=(int(pos-obtem_dimensao(tab)[1]), )
+        posicoes.append(int(pos-obtem_dimensao(tab)[1]))
         #Ao subtrair a posição ao nº de elmentos duma linha, tem-se a posição da linha acima
     
     if pos!=obtem_coluna(tab, pos)[-1]:  #Adjacente abaixo
         #Não está junto à borda inferior
-        posicoes+=(int(pos+obtem_dimensao(tab)[1]), )
+        posicoes.append(int(pos+obtem_dimensao(tab)[1]))
         #Ao somar a posição ao nº de elmentos duma linha, tem-se a posição da linha abaixo
     
     if pos!=obtem_linha(tab, pos)[0]:  #Adjacente à esquerda
         #Não está junto à borda da esquerda
-        posicoes+=(pos-1, )
+        posicoes.append(pos-1)
         #Subtrair um valor à posição atual dá-nos a posição da esquerda
     
     if pos!=obtem_linha(tab, pos)[-1]:  #Adjacente à direita
         #Não está junto à borda da direita
-        posicoes+=(pos+1, )
+        posicoes.append(pos+1)
         #Adicionar um valor à posição atual dá-nos a posição da esquerda
     
     if pos!=obtem_coluna(tab, pos)[0] and pos!=obtem_linha(tab, pos)[0]:  #Adjacente ao canto superior esquerdo
         #Não está  no canto superior esquerdo
-        posicoes+=(pos-obtem_dimensao(tab)[1]-1, )
+        posicoes.append(pos-obtem_dimensao(tab)[1]-1)
         #Dá-nos a posição da posição à esqurda da que está por cima da posição original
         #Ou seja, o canto superior esquerdo adjacente à posição inicial
 
     if pos!=obtem_coluna(tab, pos)[0] and pos!=obtem_linha(tab, pos)[-1]:  #Adjacente ao canto superior direito
-        posicoes+=(pos-obtem_dimensao(tab)[1]+1, )
+        posicoes.append(pos-obtem_dimensao(tab)[1]+1)
     
     if pos!=obtem_coluna(tab, pos)[-1] and pos!=obtem_linha(tab, pos)[0]:  #Adjacente ao canto inferior esquerdo
-        posicoes+=(pos+obtem_dimensao(tab)[1]-1, )
+        posicoes.append(pos+obtem_dimensao(tab)[1]-1)
 
     if pos!=obtem_coluna(tab, pos)[-1] and pos!=obtem_linha(tab, pos)[-1]:  #Adjacente ao canto inferior direito
-        posicoes+=(pos+obtem_dimensao(tab)[1]+1, )
+        posicoes.append(pos+obtem_dimensao(tab)[1]+1)
+
+    posicoes.sort()  #Ordenar as posições adjacentes
+    posicoesTup=()  #Tuplo de saída
+
+    for i in posicoes:
+        posicoesTup+=(i,)
 
     return tuple(sorted(posicoes))
 
@@ -498,7 +518,7 @@ def eh_fim_jogo(tab, k):
                 if i2==0:
                 #Ainda existe pelo menos uma posição livre, por isso o jogo não acabou
                     return False
-    #Se ninguém ganhou e não há espaços vazios, então o jogo acabou
+    #Se ninguém ganhou mas não há espaços vazios, então o jogo acabou num empate
     return True
     #  1   0   0   1
     # -1   1   0   1
