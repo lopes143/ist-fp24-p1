@@ -17,7 +17,7 @@ def eh_tabuleiro(tab):
     if isinstance(tab,tuple) and len(tab)>=2 and len(tab)<=100:
         # O tuplo mãe é um tabuleiro
         for tabulLine in tab:
-            if isinstance(tabulLine, tuple) and len(tabulLine)>2 and len(tabulLine)<=100:
+            if isinstance(tabulLine, tuple) and len(tabulLine)>=2 and len(tabulLine)<=100:
                 # É composto por subtuplos
                 if len(tabulLine)==len(tab[0]):
                     # Cada subtuplo tem o msm nº de elemts do 1º subtuplo
@@ -598,7 +598,7 @@ def escolhe_posicao_manual(tab):
     FAZER DOCSTRINGS
     """
     if not eh_tabuleiro(tab):
-        raise ValueError('escolhe_posicao_manual: argumento inválido')
+        raise ValueError('escolhe_posicao_manual: argumento invalido')
     
     breakTrigger=False
     while not breakTrigger:
@@ -631,6 +631,8 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
         for j in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
             if eh_posicao_livre(tab, j):
                 return j
+            
+    #Estratégia normal
+    #Realizar for i para as posições mais perto -> mais longe do centro
+    #É preciso prever se há espaço para uma linha/coluna/diagonal
     
-    elif lvl=="normal" or lvl=="dificil":  #Estratégia normal NÃO ACABADO
-        return lvl
