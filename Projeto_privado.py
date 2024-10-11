@@ -3,6 +3,7 @@
 def eh_tabuleiro(tab):
     """
     Recebe um tabuleiro e retorna TRUE se o tabuleiro for válido ou FALSE se não o for.
+    Nunca levanta exceções
 
     Parâmetros:
         tab (tuple): Tabuleiro a ser verificado
@@ -33,6 +34,7 @@ def eh_tabuleiro(tab):
 def eh_posicao(pos):
     """
     Recebe uma posição e retorna TRUE se for válida ou FALSE se não for.
+    Nunca levanta exceções
 
     Parâmetros:
         pos (int): Posição a ser verificada
@@ -587,9 +589,21 @@ def eh_fim_jogo(tab, k):
     #Se ninguém ganhou mas não há espaços vazios, então o jogo acabou num empate
     return True
 
+def escolhe_posicao_manual(tab):
+    """
+    FAZER DOCSTRINGS
+    """
+    if not eh_tabuleiro(tab):
+        raise ValueError('escolhe_posicao_manual: argumento inválido')
+    
+    breakTrigger=False
+    while not breakTrigger:
+        x = int(input("Turno do jogador. Escolha uma posicao livre: "))
+        if eh_posicao_valida(tab, x):  #Verificar se a posição é válida
+            if eh_posicao_livre(tab, x):  #Verificar se a posição está livre
+                breakTrigger=True
 
-
-
+    return x
     #  1   0   0   1
     # -1   1   0   1
     # -1   0   0  -1 
