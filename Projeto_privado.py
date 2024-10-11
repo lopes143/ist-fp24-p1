@@ -12,12 +12,12 @@ def eh_tabuleiro(tab):
     if isinstance(tab,tuple) and len(tab)>=2 and len(tab)<=100:
         # O tuplo mãe é um tabuleiro
         for tabulLine in tab:
-            if isinstance(tabulLine, tuple):
+            if isinstance(tabulLine, tuple) and len(tabulLine)>2 and len(tabulLine)<=100:
                 # É composto por subtuplos
                 if len(tabulLine)==len(tab[0]):
                     # Cada subtuplo tem o msm nº de elemts do 1º subtuplo
                     for lineElem in tabulLine:
-                        if type(lineElem)==int and lineElem<=1 and lineElem>=-1:
+                        if type(lineElem)==int and (lineElem==1 or lineElem==0 or lineElem==-1):
                             # Cada posição do tabuleiro é válida
                             output=True
                         else:
@@ -305,7 +305,7 @@ def obtem_posicoes_adjacentes(tab, pos):
     """
     FAZER DOCSTRINGS
     """
-    if not(eh_tabuleiro(tab)is True and eh_posicao_valida(tab, pos) is True):
+    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos)):
         raise ValueError("obtem_posicoes_adjacentes: argumentos invalidos")
     posicoes = ()
     if pos!=obtem_coluna(tab, pos)[0]:  #Adjacente acima
@@ -430,7 +430,6 @@ def verifica_k_linhas(tab, pos, jog, k):
         #A posição referida não pertence ao jogador referido
         return False
 
-    # obtem_valor(tab, obtem_coluna(tab, pos)[0])
     colSeq=[] #Lista para guardar a sequência detetada temporariamente
     for i in obtem_coluna(tab, pos):
         if len(colSeq)==0:
@@ -447,7 +446,6 @@ def verifica_k_linhas(tab, pos, jog, k):
             colSeq.clear()
             colSeq.append(i) #Volta a adicionar o último valor para a próxima verificação funcionar
     
-    #obtem_valor(tab, obtem_linha(tab, pos)[0])
     linSeq=[]
     for i2 in obtem_linha(tab, pos):
         if len(linSeq)==0:
@@ -460,7 +458,6 @@ def verifica_k_linhas(tab, pos, jog, k):
             linSeq.clear()
             linSeq.append(i2)
 
-    #obtem_valor(tab, obtem_diagonais(tab, pos)[0][0])
     diag1Seq=[]
     for i3 in obtem_diagonais(tab, pos)[0]:
         if len(diag1Seq)==0:
@@ -472,8 +469,7 @@ def verifica_k_linhas(tab, pos, jog, k):
         else:
             diag1Seq.clear()
             diag1Seq.append(i3)
-    
-    #obtem_valor(tab, obtem_diagonais(tab, pos)[1][0])
+
     diag2Seq=[]
     for i4 in obtem_diagonais(tab, pos)[1]:
         if len(diag2Seq)==0:
@@ -488,6 +484,22 @@ def verifica_k_linhas(tab, pos, jog, k):
     
     return False
 
+def eh_fim_jogo(tab, k):
+    if not (eh_tabuleiro(tab) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])):
+        raise ValueError("eh_fim_jogo: argumentos invalidos")
+    for i in range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1):
+            if verifica_k_linhas(tab, i, 1, k) or verifica_k_linhas(tab, i, -1, k):
+                #O jogo terminou porque alguém ganhou
+                return True
+    #Se não retornou True, é porque ninguém ganhou
+    for i in tab:
+            for i2 in i:
+            #Agora vai verificar se de facto não existem posições disponiveis no tabuleiro
+                if i2==0:
+                #Ainda existe pelo menos uma posição livre, por isso o jogo não acabou
+                    return False
+    #Se ninguém ganhou e não há espaços vazios, então o jogo acabou
+    return True
     #  1   0   0   1
     # -1   1   0   1
-    # -1   0   0  -1
+    # -1   0   0  -1 
