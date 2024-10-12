@@ -636,3 +636,10 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
     #Realizar for i para as posições mais perto -> mais longe do centro
     #É preciso prever se há espaço para uma linha/coluna/diagonal
     
+    if lvl=="normal":
+        for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
+            ultimaPosicaoLinha=obtem_linha(tab, i)[0]
+            for i2 in obtem_linha(tab, i):
+                
+                if ultimaPosicaoLinha in obtem_posicoes_adjacentes(tab, i):
+                    ultimaPosicaoLinha=i2
