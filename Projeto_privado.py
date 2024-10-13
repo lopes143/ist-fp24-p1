@@ -266,7 +266,9 @@ def eh_posicao_livre(tab, pos):
     Ouptut:
         boolean: TRUE se for válida e FALSE se não o for
     """
-    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos)):
+    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
+        raise ValueError('eh_posicao_livre: argumentos invalidos')
+    if not eh_posicao_valida(tab, pos):
         raise ValueError('eh_posicao_livre: argumentos invalidos')
     # posToCheck é um contador para descobrir a posição
     posToCheck=0
@@ -343,7 +345,9 @@ def obtem_posicoes_adjacentes(tab, pos):
     Ouptut:
         posicoesTup (tuple): tuplo com as posições adjacentes
     """
-    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos)):
+    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
+        raise ValueError("obtem_posicoes_adjacentes: argumentos invalidos")
+    if not eh_posicao_valida(tab, pos):
         raise ValueError("obtem_posicoes_adjacentes: argumentos invalidos")
     posicoes = []
     if pos!=obtem_coluna(tab, pos)[0]:  #Adjacente acima
@@ -437,6 +441,8 @@ def ordena_posicoes_tabuleiro(tab, tup):
         raise ValueError("ordena_posicoes_tabuleiro: argumentos invalidos")
     for a in tup:
         #Verificar se todos os elementos do tuplo são posições válidas
+        if not eh_posicao(a):
+            raise ValueError("ordena_posicoes_tabuleiro: argumentos invalidos")
         if not eh_posicao_valida(tab, a):
             raise ValueError("ordena_posicoes_tabuleiro: argumentos invalidos")
     
@@ -469,8 +475,14 @@ def marca_posicao(tab, pos, jog):
     Ouptut:
         newTab (tuple): Novo tabuleiro (com a estrutura do inicial) com a posição desejada alterada
     """
-    if not (eh_tabuleiro(tab) and eh_posicao_livre(tab, pos) and isinstance(jog, int) and (jog==1 or jog==-1)):
+    if not (eh_tabuleiro(tab) and isinstance(jog, int) and (jog==1 or jog==-1)):
         #Verificar se é tabuleiro, se é posição livre, se o nº jogador é inteiro e se é 1 ou -1
+        raise ValueError("marca_posicao: argumentos invalidos")
+    if not eh_posicao(pos):
+        raise ValueError("marca_posicao: argumentos invalidos")
+    if not eh_posicao_valida(tab, pos):
+        raise ValueError("marca_posicao: argumentos invalidos")
+    if not eh_posicao_livre(tab, pos):
         raise ValueError("marca_posicao: argumentos invalidos")
     
     newTab=() #Novo tabuleiro com a alteração
@@ -504,9 +516,11 @@ def verifica_k_linhas(tab, pos, jog, k):
     Ouptut:
         boolean: TRUE se houver alguma sequência, FALSE se não houver
     """
-    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0):
+    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
-    elif obtem_valor(tab, pos)!=jog:
+    if not (eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0):
+        raise ValueError("verifica_k_linhas: argumentos invalidos")
+    if obtem_valor(tab, pos)!=jog:
         #A posição referida não pertence ao jogador referido
         return False
 
@@ -590,8 +604,10 @@ def eh_fim_jogo(tab, k):
     Ouptut:
         boolean: TRUE se o jogo já acabou, FALSE se não acabou
     """
-    if not (eh_tabuleiro(tab) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0]))):
+    if not (eh_tabuleiro(tab) and k>0):
         raise ValueError("eh_fim_jogo: argumentos invalidos")
+    elif k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])):
+        return False #O k não pode ser maior que uma das dimensões do tabuleiro, mas não é nessessariamente um argumeto invalido
     for i in range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1):
             if verifica_k_linhas(tab, i, 1, k) or verifica_k_linhas(tab, i, -1, k):
                 #O jogo terminou porque alguém ganhou
@@ -685,7 +701,7 @@ def jogo_mnk(cfg_tab, jog, lvl):
         raise ValueError("jogo_mnk: argumentos invalidos")
     
     playerToPlay=jog #Jogador que vai jogar a seguir
-    print("Bem-Vindo ao JOGO MNK.")
+    print("Bem-vindo ao JOGO MNK.")
     if jog==1:
         print("O jogador joga com 'X'.")
         playerToPlay="me"
@@ -695,7 +711,7 @@ def jogo_mnk(cfg_tab, jog, lvl):
         print("O jogador joga com 'O'.")
         playerToPlay="pc"
         myPieces=-1
-        pcPieces==1
+        pcPieces=1
     print(tabuleiro_para_str(tab))
     while not eh_fim_jogo(tab, cfg_tab[2]):
         if playerToPlay=="me":
@@ -705,7 +721,8 @@ def jogo_mnk(cfg_tab, jog, lvl):
             #Verificar se o jogador ganhou com esta jogada
             print(tabuleiro_para_str(tab))
             if verifica_k_linhas(tab,posToAdd, myPieces, cfg_tab[2]): #Se for true, eu ganhei
-                return f"VITORIA\n{myPieces}"
+                print("VITORIA")
+                return myPieces
         elif playerToPlay=="pc":
             posToAdd=escolhe_posicao_auto(tab, pcPieces, cfg_tab[2], lvl)
             tab=marca_posicao(tab, posToAdd, pcPieces)
@@ -714,8 +731,9 @@ def jogo_mnk(cfg_tab, jog, lvl):
             print(tabuleiro_para_str(tab))
             #Verificar se o pc ganhou com esta jogada
             if verifica_k_linhas(tab, posToAdd, pcPieces, cfg_tab[2]): #Se for true, o computador ganhou
-                return f"DERROTA\n{pcPieces}"
+                print("DERROTA")
+                return pcPieces
     
-    #Se o programa chegou aqui e não deu nenhum return, é porquer o jogo acabou, mas ninguém ganhou
+    #Se o programa chegou aqui e não deu nenhum return, é porque o jogo acabou, mas ninguém ganhou
     #Ou seja, é um empate
     return "EMPATE"
