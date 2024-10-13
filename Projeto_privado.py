@@ -490,7 +490,7 @@ def marca_posicao(tab, pos, jog):
 
 def verifica_k_linhas(tab, pos, jog, k):
     """
-    Recebe um tabuleiro, uma posição livre, um número de jogador e um valor de k e retorna TRUE se houver alguma linha/coluna/diagonal no tabuleiro pertencente ao jogador e com o tamanho de k ou mais.
+    Recebe um tabuleiro, uma posição, um número de jogador e um valor de k e retorna TRUE se houver alguma linha/coluna/diagonal no tabuleiro pertencente ao jogador e com o tamanho de k ou mais.
     
     Verifica a validade dos argumentos com as funções eh_tabuleiro, eh_posicao_valida e se o jogador e o k são válidos e gera uma exceção ValueError se os argumentos não o forem.
 
@@ -504,7 +504,7 @@ def verifica_k_linhas(tab, pos, jog, k):
     Ouptut:
         boolean: TRUE se houver alguma sequência, FALSE se não houver
     """
-    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])):
+    if not (eh_tabuleiro(tab) and eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
     elif obtem_valor(tab, pos)!=jog:
         #A posição referida não pertence ao jogador referido
@@ -512,55 +512,68 @@ def verifica_k_linhas(tab, pos, jog, k):
 
     colSeq=[] #Lista para guardar a sequência detetada temporariamente
     for i in obtem_coluna(tab, pos):
-        if len(colSeq)==0:
+        if len(colSeq)>=k and (pos in colSeq):
+            #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
+            return True
+        elif len(colSeq)==0:
             #A lista começa vazia, por isso temos de adicionar o primeiro elemento da coluna e começar a avaliação para o segundo
             colSeq.append(i)
         elif obtem_valor(tab, i)==obtem_valor(tab,colSeq[-1]):
             #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
             colSeq.append(i)
-            if len(colSeq)==k and (pos in colSeq):
-                #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
-                return True
         else:
             #O valor não é igual, ou seja, já não existe sequência
             colSeq.clear()
             colSeq.append(i) #Volta a adicionar o último valor para a próxima verificação funcionar
-    
+
+    if len(colSeq)>=k and (pos in colSeq):
+        #Se houver sequência mas acabar o for loop, deve checar aqui se é sequência
+        return True
+
     linSeq=[]
     for i2 in obtem_linha(tab, pos):
-        if len(linSeq)==0:
+        if len(linSeq)>=k and (pos in linSeq):
+            return True
+        elif len(linSeq)==0:
             linSeq.append(i2)
         elif obtem_valor(tab, i2)==obtem_valor(tab,linSeq[-1]):
             linSeq.append(i2)
-            if len(linSeq)==k and (pos in linSeq):
-                return True
         else:
             linSeq.clear()
             linSeq.append(i2)
 
+    if len(linSeq)>=k and (pos in linSeq):
+        return True
+
     diag1Seq=[]
     for i3 in obtem_diagonais(tab, pos)[0]:
+        if len(diag1Seq)>=k and (pos in diag1Seq):
+            return True
         if len(diag1Seq)==0:
             diag1Seq.append(i3)
         elif obtem_valor(tab, i3)==obtem_valor(tab,diag1Seq[-1]):
             diag1Seq.append(i3)
-            if len(diag1Seq)==k and (pos in diag1Seq):
-                return True
         else:
             diag1Seq.clear()
             diag1Seq.append(i3)
 
+    if len(diag1Seq)>=k and (pos in diag1Seq):
+            return True
+
     diag2Seq=[]
     for i4 in obtem_diagonais(tab, pos)[1]:
+        if len(diag2Seq)>=k and (pos in diag2Seq):
+            return True
         if len(diag2Seq)==0:
             diag2Seq.append(i4)
-        elif obtem_valor(tab, i4)==obtem_valor(tab,diag2Seq[-1]):
+        elif obtem_valor(tab, i4)==obtem_valor(tab,diag2Seq[-1]): 
             diag2Seq.append(i4)
-            if len(diag2Seq)==k and (pos in diag2Seq):
-                return True
         else:
             diag2Seq.clear()
             diag2Seq.append(i4)
+
+    if len(diag2Seq)>=k and (pos in diag2Seq):
+            return True
     
     return False  #Não encontrou nenhuma coluna/linha/diagonal
 
@@ -577,7 +590,7 @@ def eh_fim_jogo(tab, k):
     Ouptut:
         boolean: TRUE se o jogo já acabou, FALSE se não acabou
     """
-    if not (eh_tabuleiro(tab) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1])):
+    if not (eh_tabuleiro(tab) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0]))):
         raise ValueError("eh_fim_jogo: argumentos invalidos")
     for i in range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1):
             if verifica_k_linhas(tab, i, 1, k) or verifica_k_linhas(tab, i, -1, k):
@@ -602,9 +615,16 @@ def escolhe_posicao_manual(tab):
     
     breakTrigger=False
     while not breakTrigger:
-        x = int(input("Turno do jogador. Escolha uma posicao livre: "))
-        if eh_posicao_valida(tab, x):  #Verificar se a posição é válida
-            if eh_posicao_livre(tab, x):  #Verificar se a posição está livre
+        x = input("Turno do jogador. Escolha uma posicao livre: ") #X é uma strimg mesmo que seja escrito um número
+        if x.isdigit():
+            #Se x é um número, converter para int
+            x = int(x)
+        elif not x.isdigit():
+            #Se a entrada for inválida, tentar novamente
+            continue
+
+        if eh_posicao_valida(tab, x):  #Verificar se o número é uma posição válida
+            if eh_posicao_livre(tab, x):  #Verificar se o número é uma posição livre
                 breakTrigger=True
     return x
 
@@ -612,7 +632,7 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
     """
     FAZER DOCSTRINGS
     """
-    if not (eh_tabuleiro(tab) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1]) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")) or eh_fim_jogo(tab, k):
+    if not (eh_tabuleiro(tab) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")) or eh_fim_jogo(tab, k):
         raise ValueError("escolhe_posicao_auto: argumentos invalidos")
     
     if lvl=="facil":  #Estratégia fácil
@@ -637,9 +657,65 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
     #É preciso prever se há espaço para uma linha/coluna/diagonal
     
     if lvl=="normal":
-        for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
-            ultimaPosicaoLinha=obtem_linha(tab, i)[0]
-            for i2 in obtem_linha(tab, i):
-                
-                if ultimaPosicaoLinha in obtem_posicoes_adjacentes(tab, i):
-                    ultimaPosicaoLinha=i2
+        return False
+        #for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
+        #    ultimaPosicaoLinha=obtem_linha(tab, i)[0]
+        #    for i2 in obtem_linha(tab, i):
+        #        
+        #        if ultimaPosicaoLinha in obtem_posicoes_adjacentes(tab, i):
+        #            ultimaPosicaoLinha=i2
+
+def jogo_mnk(cfg_tab, jog, lvl):
+    if not (isinstance(cfg_tab, tuple) and (jog==1 or jog==-1) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")):
+        raise ValueError("jogo_mnk: argumentos invalidos")
+    if not (len(cfg_tab)==3 and 2<=cfg_tab[0]<=100 and 2<=cfg_tab[1]<=100):  #Como o cfg_tab é um tuplo, já podemos fazer verificações exclusivas a tuplos
+        raise ValueError("jogo_mnk: argumentos invalidos")
+    
+    #Construir o tabuleiro
+    tab=()
+    line=()
+    for i in range(cfg_tab[0]):  #linhas - nº de subtuplos
+        for i2 in range(cfg_tab[1]): #Colunas - elementos dos subtuplos
+            line+=(0,)
+        tab+=(line,)
+        line=() #Limpar a linha atual pois já foi adicionada
+    
+    #Como já temos o tabuleiro, já podemos fazer verificações para o k
+    if cfg_tab[2]>max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])):
+        raise ValueError("jogo_mnk: argumentos invalidos")
+    
+    playerToPlay=jog #Jogador que vai jogar a seguir
+    print("Bem-Vindo ao JOGO MNK.")
+    if jog==1:
+        print("O jogador joga com 'X'.")
+        playerToPlay="me"
+        myPieces=1
+        pcPieces=-1
+    elif jog==-1:
+        print("O jogador joga com 'O'.")
+        playerToPlay="pc"
+        myPieces=-1
+        pcPieces==1
+    print(tabuleiro_para_str(tab))
+    while not eh_fim_jogo(tab, cfg_tab[2]):
+        if playerToPlay=="me":
+            posToAdd=escolhe_posicao_manual(tab)
+            tab=marca_posicao(tab, posToAdd, myPieces)
+            playerToPlay="pc" #Eu já joguei, agora o próximo é o computador
+            #Verificar se o jogador ganhou com esta jogada
+            print(tabuleiro_para_str(tab))
+            if verifica_k_linhas(tab,posToAdd, myPieces, cfg_tab[2]): #Se for true, eu ganhei
+                return f"VITORIA\n{myPieces}"
+        elif playerToPlay=="pc":
+            posToAdd=escolhe_posicao_auto(tab, pcPieces, cfg_tab[2], lvl)
+            tab=marca_posicao(tab, posToAdd, pcPieces)
+            print(f"Turno do computador ({lvl}):")
+            playerToPlay="me" #O computador jogou, por isso sou eu
+            print(tabuleiro_para_str(tab))
+            #Verificar se o pc ganhou com esta jogada
+            if verifica_k_linhas(tab, posToAdd, pcPieces, cfg_tab[2]): #Se for true, o computador ganhou
+                return f"DERROTA\n{pcPieces}"
+    
+    #Se o programa chegou aqui e não deu nenhum return, é porquer o jogo acabou, mas ninguém ganhou
+    #Ou seja, é um empate
+    return "EMPATE"
