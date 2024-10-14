@@ -395,7 +395,7 @@ def obtem_posicoes_adjacentes(tab, pos):
 
 def obtem_coordenadas(tab, pos):
     """
-    [Função não obrigatória] Recebe um tabuleiro e uma posição e retorna um tuplo com as coordenadas dessa posição.
+    [Função auxiliar] Recebe um tabuleiro e uma posição e retorna um tuplo com as coordenadas dessa posição.
     
     Parâmetros:
         tab (tuple): Tabuleiro a ser analisado
@@ -500,6 +500,30 @@ def marca_posicao(tab, pos, jog):
 
     return newTab
 
+def verifica_k_linhas_seq(elem, tab, pos, k):
+    """Função auxiliar para a função verifica_k_linhas"""
+    elemSeq=[] #Lista para guardar a sequência detetada temporariamente
+    for i in elem:
+        if len(elemSeq)>=k and (pos in elemSeq):
+            #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
+            return True
+        elif len(elemSeq)==0:
+            #A lista começa vazia, por isso temos de adicionar o primeiro elemento da lista e começar a avaliação para o segundo
+            elemSeq.append(i)
+        elif obtem_valor(tab, i)==obtem_valor(tab,elemSeq[-1]):
+            #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
+            elemSeq.append(i)
+        else:
+            #O valor não é igual, ou seja, já não existe sequência
+            elemSeq.clear()
+            elemSeq.append(i) #Volta a adicionar o último valor para a próxima verificação funcionar
+    
+    if len(elemSeq)>=k and (pos in elemSeq):
+        #Se houver sequência mas acabar o for loop, deve checar aqui se é sequência
+        return True
+
+    return False #Não encontrou nenhuma coluna/linha/diagonal
+
 def verifica_k_linhas(tab, pos, jog, k):
     """
     Recebe um tabuleiro, uma posição, um número de jogador e um valor de k e retorna TRUE se houver alguma linha/coluna/diagonal no tabuleiro pertencente ao jogador e com o tamanho de k ou mais.
@@ -512,7 +536,6 @@ def verifica_k_linhas(tab, pos, jog, k):
         jog (int): Número de jogador
         k (int): comprimento mínimo da linha/coluna/diagonal
 
-
     Ouptut:
         boolean: TRUE se houver alguma sequência, FALSE se não houver
     """
@@ -523,73 +546,18 @@ def verifica_k_linhas(tab, pos, jog, k):
     if obtem_valor(tab, pos)!=jog:
         #A posição referida não pertence ao jogador referido
         return False
-
-    colSeq=[] #Lista para guardar a sequência detetada temporariamente
-    for i in obtem_coluna(tab, pos):
-        if len(colSeq)>=k and (pos in colSeq):
-            #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
-            return True
-        elif len(colSeq)==0:
-            #A lista começa vazia, por isso temos de adicionar o primeiro elemento da coluna e começar a avaliação para o segundo
-            colSeq.append(i)
-        elif obtem_valor(tab, i)==obtem_valor(tab,colSeq[-1]):
-            #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
-            colSeq.append(i)
-        else:
-            #O valor não é igual, ou seja, já não existe sequência
-            colSeq.clear()
-            colSeq.append(i) #Volta a adicionar o último valor para a próxima verificação funcionar
-
-    if len(colSeq)>=k and (pos in colSeq):
-        #Se houver sequência mas acabar o for loop, deve checar aqui se é sequência
-        return True
-
-    linSeq=[]
-    for i2 in obtem_linha(tab, pos):
-        if len(linSeq)>=k and (pos in linSeq):
-            return True
-        elif len(linSeq)==0:
-            linSeq.append(i2)
-        elif obtem_valor(tab, i2)==obtem_valor(tab,linSeq[-1]):
-            linSeq.append(i2)
-        else:
-            linSeq.clear()
-            linSeq.append(i2)
-
-    if len(linSeq)>=k and (pos in linSeq):
-        return True
-
-    diag1Seq=[]
-    for i3 in obtem_diagonais(tab, pos)[0]:
-        if len(diag1Seq)>=k and (pos in diag1Seq):
-            return True
-        if len(diag1Seq)==0:
-            diag1Seq.append(i3)
-        elif obtem_valor(tab, i3)==obtem_valor(tab,diag1Seq[-1]):
-            diag1Seq.append(i3)
-        else:
-            diag1Seq.clear()
-            diag1Seq.append(i3)
-
-    if len(diag1Seq)>=k and (pos in diag1Seq):
-            return True
-
-    diag2Seq=[]
-    for i4 in obtem_diagonais(tab, pos)[1]:
-        if len(diag2Seq)>=k and (pos in diag2Seq):
-            return True
-        if len(diag2Seq)==0:
-            diag2Seq.append(i4)
-        elif obtem_valor(tab, i4)==obtem_valor(tab,diag2Seq[-1]): 
-            diag2Seq.append(i4)
-        else:
-            diag2Seq.clear()
-            diag2Seq.append(i4)
-
-    if len(diag2Seq)>=k and (pos in diag2Seq):
-            return True
     
-    return False  #Não encontrou nenhuma coluna/linha/diagonal
+    if verifica_k_linhas_seq(obtem_coluna(tab, pos), tab, pos, k)==True:
+        return True
+    elif verifica_k_linhas_seq(obtem_linha(tab, pos), tab, pos, k)==True:
+        return True
+    elif verifica_k_linhas_seq(obtem_diagonais(tab, pos)[0], tab, pos, k)==True:
+        return True
+    elif verifica_k_linhas_seq(obtem_diagonais(tab, pos)[1], tab, pos, k)==True:
+        return True
+    else:
+        return False
+    
 
 def eh_fim_jogo(tab, k):
     """
