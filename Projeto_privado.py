@@ -574,7 +574,7 @@ def eh_fim_jogo(tab, k):
     """
     if not (eh_tabuleiro(tab) and k>0):
         raise ValueError("eh_fim_jogo: argumentos invalidos")
-    elif k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])):
+    elif k>max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])):
         return False #O k não pode ser maior que uma das dimensões do tabuleiro, mas não é nessessariamente um argumeto invalido
     for i in range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1):
             if verifica_k_linhas(tab, i, 1, k) or verifica_k_linhas(tab, i, -1, k):
@@ -599,17 +599,17 @@ def escolhe_posicao_manual(tab):
     
     breakTrigger=False
     while not breakTrigger:
-        x = input("Turno do jogador. Escolha uma posicao livre: ") #X é uma strimg mesmo que seja escrito um número
+        x = input("Turno do jogador. Escolha uma posicao livre: ") #X é uma string mesmo que seja escrito um número
         if x.isdigit():
             #Se x é um número, converter para int
             x = int(x)
-        elif not x.isdigit():
+        else:
             #Se a entrada for inválida, tentar novamente
             continue
-
-        if eh_posicao_valida(tab, x):  #Verificar se o número é uma posição válida
-            if eh_posicao_livre(tab, x):  #Verificar se o número é uma posição livre
-                breakTrigger=True
+        if eh_posicao(x):        
+            if eh_posicao_valida(tab, x):  #Verificar se o número é uma posição válida
+                if eh_posicao_livre(tab, x):  #Verificar se o número é uma posição livre
+                    breakTrigger=True
     return x
 
 def escolhe_posicao_auto(tab, jog, k, lvl):
@@ -640,8 +640,6 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
     #Realizar for i para as posições mais perto -> mais longe do centro
     #É preciso prever se há espaço para uma linha/coluna/diagonal
     
-    if lvl=="normal":
-        return False
         #for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
         #    ultimaPosicaoLinha=obtem_linha(tab, i)[0]
         #    for i2 in obtem_linha(tab, i):
