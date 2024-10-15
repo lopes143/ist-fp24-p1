@@ -1,9 +1,5 @@
 # This is the Python script for your project
 
-    #  1   0   0   1
-    # -1   1   0   1
-    # -1   0   0  -1 
-
 def eh_tabuleiro(tab):
     """
     Recebe um tabuleiro e retorna TRUE se o tabuleiro for válido ou FALSE se não o for.
@@ -592,7 +588,18 @@ def eh_fim_jogo(tab, k):
 
 def escolhe_posicao_manual(tab):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro e devolve uma posição manualmente inserida pelo jogador
+    
+    Verifica se a posição inserida é válida para o tabuleiro de entrada, caso a posição inserida seja inválida, a função perguntará infinitamente até ser inserida uma posição válida para o tabuleiro dado.
+
+    Parâmetros:
+        tab (tuple): Tabuleiro de verificação
+
+    Interações:
+        x (int): Posição inserida pelo jogador. Tem de ser um inteiro e ser uma posição válida e livre
+
+    Ouptut:
+        x (int): Se a posição for válida para o tabuleiro dado, retorna esse valor.
     """
     if not eh_tabuleiro(tab):
         raise ValueError('escolhe_posicao_manual: argumento invalido')
@@ -614,7 +621,18 @@ def escolhe_posicao_manual(tab):
 
 def escolhe_posicao_auto(tab, jog, k, lvl):
     """
-    FAZER DOCSTRINGS
+    Recebe um tabuleiro , o tipo de peças, um valor de k e a dificuldade (facil/medio/dificil)
+    
+    Verifica se os inputs são válidos com as funções eh_tabuleiro e eh_fim_jogo
+
+    Parâmetros:
+        tab (tuple): Tabuleiro a ser analisado
+        jog (int): O tipo de peças (brancas=1, pretas=-1) que pertence ao computador
+        k (int): O valor de k do jogo, isto é, o compritmento-alvo da sequência para ganhar
+        lvl (string): A esratégia do algoritmo do computador. Tem de ser 'facil', 'normal' ou 'dificil'
+
+    Ouptut:
+        j (int): Posição escolhida pelo algoritmo usando a estratégia pretendida
     """
     if not (eh_tabuleiro(tab) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")) or eh_fim_jogo(tab, k):
         raise ValueError("escolhe_posicao_auto: argumentos invalidos")
@@ -635,19 +653,21 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
         for j in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
             if eh_posicao_livre(tab, j):
                 return j
-            
-    #Estratégia normal
-    #Realizar for i para as posições mais perto -> mais longe do centro
-    #É preciso prever se há espaço para uma linha/coluna/diagonal
-    
-        #for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
-        #    ultimaPosicaoLinha=obtem_linha(tab, i)[0]
-        #    for i2 in obtem_linha(tab, i):
-        #        
-        #        if ultimaPosicaoLinha in obtem_posicoes_adjacentes(tab, i):
-        #            ultimaPosicaoLinha=i2
 
 def jogo_mnk(cfg_tab, jog, lvl):
+    """
+    A função pincipal do jogo. É esta que coordena a logística do jogo (turnos, representação do tabuleiro, verificação de vitória) ao chamar as funçãoes anteriormente definidas.
+    
+    Recebe os parâmetros para formar o tabuleiro (comprimento,largura,k), a cor das peças para o jogador e a estratégia a utilizar pelo computador.
+
+    Parâmetros:
+        cfg_tab (tuple): Configurações de criação do tabuleiro (linhas, colunas, k)
+        jog (int): O tipo de peças (brancas=1, pretas=-1) que pertence ao jogador
+        lvl (string): A esratégia do algoritmo do computador. Tem de ser 'facil', 'normal' ou 'dificil'
+
+    Ouptut:
+        (int/string): 1 ou -1 conforme quem ganhou, ou 'EMPATE' se ninguém ganhou.
+        """
     if not (isinstance(cfg_tab, tuple) and (jog==1 or jog==-1) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")):
         raise ValueError("jogo_mnk: argumentos invalidos")
     if not (len(cfg_tab)==3 and 2<=cfg_tab[0]<=100 and 2<=cfg_tab[1]<=100):  #Como o cfg_tab é um tuplo, já podemos fazer verificações exclusivas a tuplos
