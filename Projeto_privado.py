@@ -10,23 +10,26 @@ def eh_tabuleiro(tab):
     Ouptut:
         output (bool): TRUE se for válido e FALSE se não o for
     """
-    if isinstance(tab,tuple) and len(tab)>=2 and len(tab)<=100:
+    if isinstance(tab,tuple):
         # O tuplo mãe é um tabuleiro
-        for tabulLine in tab:
-            if isinstance(tabulLine, tuple) and len(tabulLine)>=2 and len(tabulLine)<=100:
-                # É composto por subtuplos
-                if len(tabulLine)==len(tab[0]):
-                    # Cada subtuplo tem o msm nº de elemts do 1º subtuplo
-                    for lineElem in tabulLine:
-                        if type(lineElem)==int and (lineElem==1 or lineElem==0 or lineElem==-1):
-                            # Cada posição do tabuleiro é válida
-                            output=True
-                        else:
-                            return False
+        if len(tab)>=2 and len(tab)<=100:
+            for tabulLine in tab:
+                if isinstance(tabulLine, tuple) and len(tabulLine)>=2 and len(tabulLine)<=100:
+                    # É composto por subtuplos
+                    if len(tabulLine)==len(tab[0]):
+                        # Cada subtuplo tem o msm nº de elemts do 1º subtuplo
+                        for lineElem in tabulLine:
+                            if type(lineElem)==int and (lineElem==1 or lineElem==0 or lineElem==-1):
+                                # Cada posição do tabuleiro é válida
+                                output=True
+                            else:
+                                return False
+                    else:
+                        return False
                 else:
                     return False
-            else:
-                return False
+        else:
+            return False
     else:
         return False
     return output
@@ -41,8 +44,11 @@ def eh_posicao(pos):
     Ouptut:
         boolean: TRUE se for válida e FALSE se não for
     """
-    if type(pos)==int and pos>0 and pos<=(100*100):
-        return True
+    if type(pos)==int:
+        if  pos>0 and pos<=(100*100):
+            return True
+        else:
+            return False
     else:
         return False
 
@@ -471,10 +477,8 @@ def marca_posicao(tab, pos, jog):
     Ouptut:
         newTab (tuple): Novo tabuleiro (com a estrutura do inicial) com a posição desejada alterada
     """
-    if not (eh_tabuleiro(tab) and isinstance(jog, int) and jog in (1, -1)):
+    if not (eh_tabuleiro(tab) and eh_posicao(pos) and jog in (1, -1)):
         #Verificar se é tabuleiro, se é posição livre, se o nº jogador é inteiro e se é 1 ou -1
-        raise ValueError("marca_posicao: argumentos invalidos")
-    if not eh_posicao(pos):
         raise ValueError("marca_posicao: argumentos invalidos")
     if not eh_posicao_valida(tab, pos):
         raise ValueError("marca_posicao: argumentos invalidos")
@@ -535,9 +539,9 @@ def verifica_k_linhas(tab, pos, jog, k):
     Ouptut:
         boolean: TRUE se houver alguma sequência, FALSE se não houver
     """
-    if not (eh_tabuleiro(tab) and eh_posicao(pos)):
+    if not (eh_tabuleiro(tab) and eh_posicao(pos) and jog in (1, -1) and type(k)==int):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
-    if not (eh_posicao_valida(tab, pos) and jog in (1, -1) and k>0):
+    if not (eh_posicao_valida(tab, pos) and k>0):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
     if obtem_valor(tab, pos)!=jog:
         #A posição referida não pertence ao jogador referido
@@ -568,7 +572,9 @@ def eh_fim_jogo(tab, k):
     Ouptut:
         boolean: TRUE se o jogo já acabou, FALSE se não acabou
     """
-    if not (eh_tabuleiro(tab) and k>0):
+    if not (eh_tabuleiro(tab) and type(k)==int):
+        raise ValueError("eh_fim_jogo: argumentos invalidos")
+    if not k>0:
         raise ValueError("eh_fim_jogo: argumentos invalidos")
     elif k>max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])):
         return False #O k não pode ser maior que uma das dimensões do tabuleiro, mas não é nessessariamente um argumeto invalido
@@ -634,8 +640,10 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
     Ouptut:
         j (int): Posição escolhida pelo algoritmo usando a estratégia pretendida
     """
-    if not (eh_tabuleiro(tab) and jog in (1, -1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])) and lvl in ('facil', 'normal', 'dificil')) or eh_fim_jogo(tab, k):
+    if not (eh_tabuleiro(tab) and jog in (1, -1) and type(k)==int and lvl in ('facil', 'normal', 'dificil')) or eh_fim_jogo(tab, k):
         raise ValueError("escolhe_posicao_auto: argumentos invalidos")
+    elif not (k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0]))):
+        raise ValueError("escolhe_posicao_auto: argumentos invalidos")     
     
     if lvl=="facil":  #Estratégia fácil
         for i in ordena_posicoes_tabuleiro(tab, tuple(range(1, (obtem_dimensao(tab)[0]*obtem_dimensao(tab)[1])+1))):
