@@ -315,7 +315,7 @@ def obtem_posicoes_jogador(tab, jog):
     Ouptut:
         tupPlayer (tuple): tuplo com as posições do jogador ordenadas
     """
-    if not(eh_tabuleiro(tab) and (jog==1 or jog==-1)):
+    if not(eh_tabuleiro(tab) and jog in (1, -1)):
         #O tabuleiro tem de ser válido e o jogador só pode ser 1 ou -1
         raise ValueError("obtem_posicoes_jogador: argumentos invalidos")
     position=0
@@ -471,7 +471,7 @@ def marca_posicao(tab, pos, jog):
     Ouptut:
         newTab (tuple): Novo tabuleiro (com a estrutura do inicial) com a posição desejada alterada
     """
-    if not (eh_tabuleiro(tab) and isinstance(jog, int) and (jog==1 or jog==-1)):
+    if not (eh_tabuleiro(tab) and isinstance(jog, int) and jog in (1, -1)):
         #Verificar se é tabuleiro, se é posição livre, se o nº jogador é inteiro e se é 1 ou -1
         raise ValueError("marca_posicao: argumentos invalidos")
     if not eh_posicao(pos):
@@ -537,7 +537,7 @@ def verifica_k_linhas(tab, pos, jog, k):
     """
     if not (eh_tabuleiro(tab) and eh_posicao(pos)):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
-    if not (eh_posicao_valida(tab, pos) and (jog==1 or jog==-1) and k>0):
+    if not (eh_posicao_valida(tab, pos) and jog in (1, -1) and k>0):
         raise ValueError("verifica_k_linhas: argumentos invalidos")
     if obtem_valor(tab, pos)!=jog:
         #A posição referida não pertence ao jogador referido
@@ -634,7 +634,7 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
     Ouptut:
         j (int): Posição escolhida pelo algoritmo usando a estratégia pretendida
     """
-    if not (eh_tabuleiro(tab) and (jog==1 or jog==-1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")) or eh_fim_jogo(tab, k):
+    if not (eh_tabuleiro(tab) and jog in (1, -1) and k>0 and k<=max(obtem_dimensao(tab)[0], obtem_dimensao(tab)[1], len(obtem_diagonais(tab, 1)[0])) and lvl in ('facil', 'normal', 'dificil')) or eh_fim_jogo(tab, k):
         raise ValueError("escolhe_posicao_auto: argumentos invalidos")
     
     if lvl=="facil":  #Estratégia fácil
@@ -668,7 +668,7 @@ def jogo_mnk(cfg_tab, jog, lvl):
     Ouptut:
         (int/string): 1 ou -1 conforme quem ganhou, ou 'EMPATE' se ninguém ganhou.
         """
-    if not (isinstance(cfg_tab, tuple) and (jog==1 or jog==-1) and (lvl=="facil" or lvl=="normal" or lvl=="dificil")):
+    if not (isinstance(cfg_tab, tuple) and jog in (1, -1) and lvl in ('facil', 'normal', 'dificil')):
         raise ValueError("jogo_mnk: argumentos invalidos")
     if not (len(cfg_tab)==3 and 2<=cfg_tab[0]<=100 and 2<=cfg_tab[1]<=100):  #Como o cfg_tab é um tuplo, já podemos fazer verificações exclusivas a tuplos
         raise ValueError("jogo_mnk: argumentos invalidos")
