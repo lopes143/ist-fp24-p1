@@ -1,13 +1,13 @@
 import pytest 
 import sys
-import Projeto_privado as fp  # <--- Change the name projectoFP to the file name with your project
+import projectoFP as fp  # <--- Change the name projectoFP to the file name with your project
 
 
 class TestPublicTabuleiroPosicoes:
     def test_1(self):
         tab = ((1,0,0,1),(-1,1,0,1), (-1,0,0,-1))
         assert fp.eh_tabuleiro(tab)
-        
+
     def test_2(self):
         tab = ((1,0,0,1),(-1,1,'O',1), (-1,0,0,-1))
         assert not fp.eh_tabuleiro(tab)
