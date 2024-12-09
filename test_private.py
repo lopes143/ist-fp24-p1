@@ -1,6 +1,6 @@
 import pytest 
 import sys
-import FP2425P1 as fp  # <--- Change the name projectoFP to the file name with your project
+import projectoFP as fp  # <--- Change the name projectoFP to the file name with your project
 
 
 class TestEhTabuleiro:
