@@ -13,8 +13,6 @@
 
 - Other files
     - `README_repo.md` - Project Repository README
-    - `README_test_public.md` - Public Tests Repository README
-    - `README_test_private.md` - Private Tests Repository README
     - `FP-2024-P1.pdf` - Project Instructions
 
 ## FP2425P1 Public tests
